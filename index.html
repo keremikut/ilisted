@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İListed</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131720;
+      --card: #191e2a;
+      --card-hover: #212737;
+      --line: #283044;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --plan: #3b82f6;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(19, 23, 32, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span {
+      background: var(--accent);
+      color: #111;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button, .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: var(--card-hover); }
+    button.active, button.primary {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.3); }
+    button.success {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    main { max-width: 1220px; margin: 0 auto; padding: 20px; }
+
+    /* Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 480px;
+    }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tag-chip.active {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* 4x4 Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 500px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #0f1219;
+      overflow: hidden;
+    }
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge-status {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-ok { background: rgba(22, 163, 74, 0.9); color: #fff; }
+    .badge-plan { background: rgba(37, 99, 235, 0.9); color: #fff; }
+    .badge-score {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 13, 18, 0.88);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .card-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { color: var(--muted); font-size: 11.5px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .mini-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+
+    /* Watchlist Planner & Calendar Top Strip */
+    .planner-strip-wrap {
+      margin-bottom: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .planner-strip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .planner-strip-header h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .planner-strip {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+    .planner-strip::-webkit-scrollbar { height: 6px; }
+    .planner-strip::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+    .drag-card {
+      flex: 0 0 112px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px;
+      cursor: grab;
+      user-select: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .drag-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .drag-card:active { cursor: grabbing; opacity: 0.75; }
+    .drag-card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      pointer-events: none;
+    }
+    .drag-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drag-cat {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drag-date {
+      font-size: 9.5px;
+      color: #60a5fa;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .day-cell {
+      min-height: 90px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .day-cell:hover { border-color: var(--accent); }
+    .day-cell.empty { opacity: 0.3; cursor: default; }
+    .day-cell.drag-over { border-color: var(--plan); background: rgba(59, 130, 246, 0.15); }
+    .day-num { font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .day-num.today { color: var(--accent); }
+    .mini-thumbs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mini-thumbs img {
+      width: 24px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+    .thumb-ok { border: 2px solid var(--ok); }
+    .thumb-plan { border: 2px solid var(--plan); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(720px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 18px; }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .footer-right { display: flex; gap: 8px; margin-left: auto; }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 580px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    .detail-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0b0d12;
+    }
+    .score-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+    .score-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .score-btn.selected {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+    .score-desc {
+      font-size: 12.5px;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .drop-paste {
+      border: 1.5px dashed var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.02);
+    }
+    .day-list-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .day-list-item:hover { border-color: var(--accent); }
+    .day-list-item img {
+      width: 44px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    .imdb-search-row {
+      display: grid;
+      grid-template-columns: 1fr 110px auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 580px) {
+      .imdb-search-row { grid-template-columns: 1fr; }
+    }
+    .imdb-preview-wrap {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) {
+      .imdb-preview-wrap { grid-template-columns: 1fr; }
+    }
+    .imdb-results-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b0d12;
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+      max-height: 460px;
+    }
+    .imdb-frame-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .imdb-results-list {
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .imdb-result-item {
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .imdb-result-item:hover, .imdb-result-item.selected {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+    .imdb-result-item img {
+      width: 46px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 5px;
+      background: #0f1219;
+    }
+    .imdb-result-title { font-weight: 700; font-size: 13.5px; }
+    .imdb-result-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .imdb-result-actions { display: flex; flex-direction: column; gap: 5px; }
+    .imdb-quick-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 100;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>İ</span> İListed</div>
+    <nav id="tabs">
+      <button data-tab="movies" class="active">Filmler</button>
+      <button data-tab="watchlist">İzlenecekler</button>
+      <button data-tab="calendar">Takvim</button>
+      <button data-tab="books">Kitaplar</button>
+      <button data-tab="food">Yemek</button>
+      <button data-tab="work">İş</button>
+      <button data-tab="cities">Şehirler</button>
+    </nav>
+    <div class="header-actions">
+      <button class="primary" id="imdbSearchBtn">IMDb Ara & Ekle</button>
+      <button class="primary" id="addBtn">+ Yeni Ekle</button>
+      <button id="exportBtn">Yedek Al</button>
+      <button id="importBtn">Yedek Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" />
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="detailTitleHeader">Film Detayları</h3>
+        <button id="detailXBtn" aria-label="Kapat">✕</button>
+      </div>
+      <div id="detailContent"></div>
+      <div class="modal-footer">
+        <button class="danger" id="detailDeleteBtn">Sil</button>
+        <div class="footer-right">
+          <button id="detailEditBtn">Düzenle</button>
+          <button id="detailBackBtn">Geri</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT / ADD MODAL -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="editModalTitle">Yeni Kayıt Ekle</h3>
+        <button id="editXBtn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px">
+        <label style="color:var(--accent);font-weight:700;margin-bottom:6px">Linkten Otomatik Bilgi Çek (IMDb, Google Movies, Letterboxd, TMDB)</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="fImportUrl" placeholder="https://www.imdb.com/title/... veya Google Movies linki yapıştır" style="flex:1;min-width:180px" />
+          <button type="button" id="pasteImportUrlBtn" style="white-space:nowrap">Yapıştır</button>
+          <button type="button" class="primary" id="fetchFromUrlBtn" style="white-space:nowrap">Bilgileri Çek</button>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:5px">Sayfadaki başlık, yıl, yönetmen, afiş ve açıklama bilgilerini otomatik doldurmaya çalışır; aynı link Harici Link alanına da kaydedilir.</div>
+      </div>
+      <div class="drop-paste" id="pasteZone">
+        Afiş görselini buraya <strong>Ctrl+V / Cmd+V</strong> ile yapıştırabilir veya aşağıdaki <strong>Afiş Ara</strong> butonunu kullanabilirsin.
+      </div>
+      <form id="editForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>Başlık *</label>
+            <div style="display:flex;gap:6px">
+              <input id="fTitle" required placeholder="Örn: Werwulf" />
+              <button type="button" id="fetchPosterBtn" style="white-space:nowrap">Afiş Ara</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Kategori</label>
+            <select id="fCategory">
+              <option value="movies">Filmler</option>
+              <option value="books">Kitaplar</option>
+              <option value="food">Yemek</option>
+              <option value="work">İş</option>
+              <option value="cities">Şehirler</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Yıl</label>
+            <input id="fYear" placeholder="Örn: 2026" />
+          </div>
+          <div class="field">
+            <label>Yönetmen / Yazar / Yer</label>
+            <input id="fCreator" placeholder="Örn: Robert Eggers" />
+          </div>
+          <div class="field">
+            <label>İzlendiği Tarih (girilince planlama silinir)</label>
+            <input type="date" id="fWatchedDate" />
+          </div>
+          <div class="field">
+            <label>Planlanan Tarih</label>
+            <input type="date" id="fPlannedDate" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Etiketler (virgülle ayır)</label>
+          <input id="fTags" placeholder="Korku, Gizem, Sinema" />
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Afiş / Görsel URL</label>
+          <div style="display:flex;gap:6px">
+            <input id="fPoster" placeholder="https://..." />
+            <button type="button" id="pastePosterUrlBtn" style="white-space:nowrap">Yapıştır</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Harici Link (Google / IMDb / Letterboxd)</label>
+          <div style="display:flex;gap:6px">
+            <input id="fLink" placeholder="https://..." />
+            <button type="button" id="pasteLinkBtn" style="white-space:nowrap">Yapıştır</button>
+            <button type="button" id="openLinkBtn" style="white-space:nowrap">Aç ↗</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Cihazdan Afiş Seç (opsiyonel)</label>
+          <input type="file" id="fPosterFile" accept="image/*" />
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Puan (0 = puan yok, 1–10 arası otomatik İzlendi yapar)</label>
+          <div style="display:flex;align-items:center;gap:12px">
+            <input type="range" id="fScore" min="0" max="10" value="0" style="flex:1" />
+            <strong id="fScoreNum" style="min-width:34px;text-align:center">0</strong>
+          </div>
+          <div class="score-desc" id="fScoreDesc"></div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Kişisel Notlar</label>
+          <textarea id="fNotes" rows="3" placeholder="Düşüncelerin..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <div></div>
+          <div class="footer-right">
+            <button type="submit" class="primary">Kaydet</button>
+            <button type="button" id="editBackBtn">Geri</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- IMDB SEARCH & EMBEDDED ADD MODAL -->
+  <div class="modal-backdrop" id="imdbModal">
+    <div class="modal-box" style="width:min(940px,100%)">
+      <div class="modal-head">
+        <h3>IMDb Ara & Listeye Ekle</h3>
+        <button id="imdbXBtn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="imdb-search-row">
+        <input id="imdbTitleInput" placeholder="Film adı (örn: Werwulf)" />
+        <input id="imdbYearInput" placeholder="Yıl (örn: 2026)" />
+        <button type="button" class="primary" id="imdbRunSearchBtn">Ara</button>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-bottom:8px">
+        IMDb sayfa gömmeyi engellediği için sonuçlar doğrudan kart olarak listelenir. Bir karta tıklayıp sağdaki panelden düzenleyebilir veya <strong>Ekle</strong> ile listeye alabilirsin.
+      </div>
+      <div class="imdb-preview-wrap">
+        <div class="imdb-results-box">
+          <div class="imdb-frame-bar">
+            <span id="imdbFrameStatus">Arama sonuçları hazır</span>
+            <a id="imdbExternalLink" href="https://www.imdb.com/" target="_blank" rel="noopener" class="btn" style="padding:4px 8px;font-size:11.5px;text-decoration:none">IMDb'de Aç ↗</a>
+          </div>
+          <div class="imdb-results-list" id="imdbResultsList">
+            <div class="muted" style="padding:24px 12px;text-align:center">Film adı ve yıl yazıp <strong>Ara</strong> butonuna bas.</div>
+          </div>
+        </div>
+        <div class="imdb-quick-card">
+          <div class="field">
+            <label>IMDb / Film Linki (opsiyonel)</label>
+            <input id="imdbResultUrl" placeholder="https://www.imdb.com/title/tt..." />
+          </div>
+          <div class="field">
+            <label>Başlık</label>
+            <input id="imdbPickedTitle" placeholder="Film adı" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="field">
+              <label>Yıl</label>
+              <input id="imdbPickedYear" placeholder="2026" />
+            </div>
+            <div class="field">
+              <label>Yönetmen</label>
+              <input id="imdbPickedCreator" placeholder="Yönetmen" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Afiş URL</label>
+            <input id="imdbPickedPoster" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label>Planlanan Tarih (opsiyonel)</label>
+            <input type="date" id="imdbPickedPlanDate" />
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+            <button type="button" id="imdbAutoFillBtn" style="flex:1">Bilgileri Çek</button>
+            <button type="button" class="primary" id="imdbAddToListBtn" style="flex:1">Listeye Ekle</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="muted" style="font-size:11.5px">Eklenen kayıt doğrudan Filmler / İzlenecekler listesine düşer.</div>
+        <div class="footer-right">
+          <button type="button" id="imdbBackBtn">Geri</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY MODAL -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal-box" style="width:min(520px,100%)">
+      <div class="modal-head">
+        <h3 id="dayModalTitle">Günün Kayıtları</h3>
+        <button id="dayXBtn" aria-label="Kapat">✕</button>
+      </div>
+      <div id="dayModalContent"></div>
+      <div class="modal-footer">
+        <div></div>
+        <div class="footer-right">
+          <button id="dayBackBtn">Geri</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "kisisel_liste_rehberim_v2";
+    const SCORE_SCALE = {
+      1: "Zaman kaybı",
+      2: "Zaman kaybı",
+      3: "Zaman kaybı",
+      4: "Zaman kaybı",
+      5: "İzlerken telefona da baktık",
+      6: "Dikkatimi çekti",
+      7: "İzlemeye değerdi",
+      8: "Film böyle çekilir!",
+      9: "Efsane",
+      10: "Her zaman hatırlanacak"
+    };
+
+    const fallbackPoster = (title) =>
+      `https://placehold.co/400x600/191e2a/f59e0b?text=${encodeURIComponent(title || "Film")}`;
+
+    const SEED_ITEMS = [
+      {
+        id: "werwulf",
+        category: "movies",
+        title: "Werwulf",
+        year: "2026",
+        creator: "Robert Eggers",
+        tags: ["Korku", "Gizem", "Dönem"],
+        poster: fallbackPoster("Werwulf"),
+        link: "",
+        watchedDate: "",
+        plannedDate: "2026-12-31",
+        score: 0,
+        notes: "Test kaydı — güncellemelerde korunur."
+      },
+      {
+        id: "dune2",
+        category: "movies",
+        title: "Dune: Part Two",
+        year: "2024",
+        creator: "Denis Villeneuve",
+        tags: ["Bilim Kurgu", "Epik"],
+        poster: fallbackPoster("Dune: Part Two"),
+        link: "",
+        watchedDate: "2026-12-20",
+        plannedDate: "",
+        score: 9,
+        notes: "Sinematografi ve ses tasarımı olağanüstü."
+      },
+      {
+        id: "oppenheimer",
+        category: "movies",
+        title: "Oppenheimer",
+        year: "2023",
+        creator: "Christopher Nolan",
+        tags: ["Biyografi", "Drama"],
+        poster: fallbackPoster("Oppenheimer"),
+        link: "",
+        watchedDate: "2026-12-12",
+        plannedDate: "",
+        score: 8,
+        notes: "Kurgu temposu çok güçlü."
+      },
+      {
+        id: "poorthings",
+        category: "movies",
+        title: "Poor Things",
+        year: "2023",
+        creator: "Yorgos Lanthimos",
+        tags: ["Drama", "Fantastik"],
+        poster: fallbackPoster("Poor Things"),
+        link: "",
+        watchedDate: "",
+        plannedDate: "",
+        score: 0,
+        notes: "İzlenecekler listesinde."
+      }
+    ];
+
+    let items = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      items = Array.isArray(saved) && saved.length ? saved : [...SEED_ITEMS];
+    } catch {
+      items = [...SEED_ITEMS];
+    }
+
+    let activeTab = "movies";
+    let statusFilter = "all";
+    let activeTag = "";
+    let searchQuery = "";
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let currentDetailId = null;
+    let editingId = null;
+
+    const todayISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function render() {
+      document.querySelectorAll("nav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+      });
+      const app = document.getElementById("app");
+      if (activeTab === "calendar") return renderCalendarPage(app);
+      if (activeTab === "watchlist") return renderWatchlistPage(app);
+      renderListPage(app);
+    }
+
+    function renderListPage(app) {
+      const catItems = items.filter(i => i.category === activeTab);
+      const allTags = [...new Set(catItems.flatMap(i => i.tags || []))];
+      const filtered = catItems.filter(i => {
+        const isWatched = Boolean(i.watchedDate);
+        if (statusFilter === "watched" && !isWatched) return false;
+        if (statusFilter === "planned" && isWatched) return false;
+        if (activeTag && !(i.tags || []).includes(activeTag)) return false;
+        if (searchQuery) {
+          const hay = `${i.title} ${i.creator} ${i.year} ${(i.tags || []).join(" ")} ${i.notes}`.toLowerCase();
+          if (!hay.includes(searchQuery.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      app.innerHTML = `
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="searchInput" placeholder="Başlık, yönetmen, etiket ara..." value="${escapeHtml(searchQuery)}" />
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${statusFilter === 'all' ? 'active' : ''}" onclick="setStatusFilter('all')">Tümü (${catItems.length})</button>
+            <button class="${statusFilter === 'watched' ? 'active' : ''}" onclick="setStatusFilter('watched')">İzlendi</button>
+            <button class="${statusFilter === 'planned' ? 'active' : ''}" onclick="setStatusFilter('planned')">İzlenecek</button>
+          </div>
+        </div>
+        ${allTags.length ? `
+          <div class="tag-bar">
+            <span class="tag-chip ${activeTag === '' ? 'active' : ''}" onclick="setActiveTag('')">Tüm Etiketler</span>
+            ${allTags.map(t => `<span class="tag-chip ${activeTag === t ? 'active' : ''}" onclick="setActiveTag('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`).join("")}
+          </div>
+        ` : ""}
+        ${filtered.length ? `
+          <div class="grid-4">
+            ${filtered.map(i => {
+              const watched = Boolean(i.watchedDate);
+              return `
+                <div class="card" onclick="openDetailModal('${escapeHtml(i.id)}')">
+                  <div class="poster-wrap">
+                    <img src="${escapeHtml(i.poster || fallbackPoster(i.title))}" alt="${escapeHtml(i.title)}" loading="lazy" />
+                    <span class="badge-status ${watched ? 'badge-ok' : 'badge-plan'}">${watched ? 'İzlendi' : 'İzlenecek'}</span>
+                    ${i.score > 0 ? `<span class="badge-score">★ ${i.score}</span>` : ""}
+                  </div>
+                  <div class="card-body">
+                    <div class="card-title">${escapeHtml(i.title)}</div>
+                    <div class="card-meta">${escapeHtml(i.year || "")}${i.year && i.creator ? " · " : ""}${escapeHtml(i.creator || "")}</div>
+                    <div class="card-tags">
+                      ${(i.tags || []).slice(0, 3).map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join("")}
+                    </div>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        ` : `<div class="muted" style="text-align:center;padding:48px 0">Bu kriterde kayıt bulunamadı.</div>`}
+      `;
+
+      const si = document.getElementById("searchInput");
+      if (si) {
+        si.addEventListener("input", e => {
+          searchQuery = e.target.value;
+          const pos = si.selectionStart;
+          render();
+          const ni = document.getElementById("searchInput");
+          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+        });
+      }
+    }
+
+    function buildTopMovieStripHtml(titleText, subtitleText) {
+      const unwatched = items.filter(i => i.category === "movies" && !i.watchedDate);
+      return `
+        <div class="planner-strip-wrap">
+          <div class="planner-strip-header">
+            <h3>${titleText} (${unwatched.length})</h3>
+            <span class="muted">${subtitleText}</span>
+          </div>
+          ${unwatched.length ? `
+            <div class="planner-strip">
+              ${unwatched.map(i => `
+                <div class="drag-card" draggable="true"
+                     ondragstart="event.dataTransfer.setData('text/plain', '${escapeHtml(i.id)}')"
+                     onclick="openDetailModal('${escapeHtml(i.id)}')">
+                  <img src="${escapeHtml(i.poster || fallbackPoster(i.title))}" alt="${escapeHtml(i.title)}" />
+                  <div class="drag-title" title="${escapeHtml(i.title)}">${escapeHtml(i.title)}</div>
+                  <div class="drag-cat">${escapeHtml((i.tags || []).join(", ") || "Film")}</div>
+                  ${i.plannedDate ? `<div class="drag-date">◷ ${i.plannedDate}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="muted" style="padding:8px 0">Planlanacak izlenmemiş film yok.</div>`}
+        </div>
+      `;
+    }
+
+    function renderWatchlistPage(app) {
+      app.innerHTML = `
+        ${buildTopMovieStripHtml("İzlenecek Filmler", "Küçük sıradan tutup alttaki takvimde bir güne sürükle-bırak yapabilirsin.")}
+        <div id="plannerCalWrap"></div>
+      `;
+      renderCalendarInto(document.getElementById("plannerCalWrap"));
+    }
+
+    function renderCalendarPage(app) {
+      app.innerHTML = `
+        ${buildTopMovieStripHtml("İzlenecekler Sırası", "Takvime sürükleyip bırakarak istediğin güne planlayabilirsin.")}
+        <div id="mainCalWrap"></div>
+      `;
+      renderCalendarInto(document.getElementById("mainCalWrap"));
+    }
+
+    function renderCalendarInto(container) {
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const monthLabel = firstDay.toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+      const today = todayISO();
+
+      let cells = "";
+      for (let i = 0; i < startWeekday; i++) cells += `<div class="day-cell empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dayItems = items.filter(i => i.watchedDate === iso || i.plannedDate === iso);
+        cells += `
+          <div class="day-cell"
+               onclick="openDayModal('${iso}')"
+               ondragover="event.preventDefault();this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDropOnDay(event, '${iso}', this)">
+            <div class="day-num ${iso === today ? 'today' : ''}">${d}</div>
+            <div class="mini-thumbs">
+              ${dayItems.map(i => `
+                <img src="${escapeHtml(i.poster || fallbackPoster(i.title))}"
+                     title="${escapeHtml(i.title)} (${i.watchedDate === iso ? 'İzlendi' : 'Planlandı'})"
+                     class="${i.watchedDate === iso ? 'thumb-ok' : 'thumb-plan'}" />
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="cal-header">
+          <button onclick="shiftMonth(-1)">← Önceki Ay</button>
+          <strong style="text-transform:capitalize;font-size:16px">${monthLabel}</strong>
+          <button onclick="shiftMonth(1)">Sonraki Ay →</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+        </div>
+        <div class="cal-grid">${cells}</div>
+      `;
+    }
+
+    window.setStatusFilter = (val) => { statusFilter = val; render(); };
+    window.setActiveTag = (val) => { activeTag = val; render(); };
+    window.shiftMonth = (delta) => {
+      const d = new Date(calYear, calMonth + delta, 1);
+      calYear = d.getFullYear();
+      calMonth = d.getMonth();
+      render();
+    };
+
+    window.handleDropOnDay = (ev, iso, el) => {
+      ev.preventDefault();
+      el.classList.remove("drag-over");
+      const id = ev.dataTransfer.getData("text/plain");
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.plannedDate = iso;
+      it.watchedDate = "";
+      save();
+      render();
+      showToast(`${it.title} → ${iso} tarihine planlandı`);
+    };
+
+    /* DETAIL MODAL */
+    window.openDetailModal = (id) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      currentDetailId = id;
+      const watched = Boolean(it.watchedDate);
+      document.getElementById("detailTitleHeader").textContent = it.title;
+      document.getElementById("detailContent").innerHTML = `
+        <div class="detail-layout">
+          <img class="detail-poster" src="${escapeHtml(it.poster || fallbackPoster(it.title))}" alt="${escapeHtml(it.title)}" />
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+              <span class="badge-status ${watched ? 'badge-ok' : 'badge-plan'}" style="position:static">
+                ${watched ? "İzlendi" : "İzlenecek"}
+              </span>
+              <span class="muted">${escapeHtml(it.year || "")}${it.year && it.creator ? " · " : ""}${escapeHtml(it.creator || "")}</span>
+            </div>
+            <div class="card-tags" style="margin-bottom:12px">
+              ${(it.tags || []).map(t => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join("")}
+            </div>
+
+            <div class="form-grid" style="margin-bottom:12px">
+              <div class="field">
+                <label>İzlendiği Tarih</label>
+                <input type="date" value="${escapeHtml(it.watchedDate || "")}" onchange="updateDetailWatchedDate('${escapeHtml(it.id)}', this.value)" />
+              </div>
+              <div class="field">
+                <label>Planlanan Tarih</label>
+                <input type="date" value="${escapeHtml(it.plannedDate || "")}" onchange="updateDetailPlannedDate('${escapeHtml(it.id)}', this.value)" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px">
+              <label class="muted" style="display:block;margin-bottom:4px">Hızlı Puan Ver (1–10)</label>
+              <div class="score-buttons">
+                ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+                  <button type="button" class="score-btn ${Number(it.score) === n ? 'selected' : ''}" onclick="rateFromDetail('${escapeHtml(it.id)}', ${n})">${n}</button>
+                `).join("")}
+              </div>
+              <div class="score-desc">${it.score ? `${it.score}/10 — ${SCORE_SCALE[it.score]}` : "Henüz puan verilmedi"}</div>
+            </div>
+
+            <div style="margin-bottom:12px">
+              <button type="button" class="success" onclick="toggleWatchedFromDetail('${escapeHtml(it.id)}')">
+                ${watched ? "İzlenecek Olarak Değiştir" : "✓ İzlendi Yap (Bugün)"}
+              </button>
+              ${it.link ? `<a href="${escapeHtml(it.link)}" target="_blank" rel="noopener" class="btn" style="margin-left:6px;text-decoration:none;display:inline-block">Dış Link ↗</a>` : ""}
+            </div>
+
+            ${it.notes ? `
+              <div style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:13px">${escapeHtml(it.notes)}</div>
+            ` : `<div class="muted">Not eklenmemiş.</div>`}
+
+            <div style="margin-top:14px;display:flex;justify-content:flex-end">
+              <a href="https://www.google.com/search?q=${encodeURIComponent(`${it.title || ""} ${it.year || ""} izle`.replace(/\s+/g, " ").trim())}"
+                 target="_blank" rel="noopener" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+                Google it ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    };
+
+    window.closeDetailModal = () => {
+      document.getElementById("detailModal").classList.remove("open");
+      currentDetailId = null;
+    };
+
+    window.rateFromDetail = (id, score) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.score = score;
+      if (!it.watchedDate) it.watchedDate = todayISO();
+      it.plannedDate = "";
+      save();
+      render();
+      openDetailModal(id);
+      showToast(`Puan kaydedildi: ${score}/10 (${SCORE_SCALE[score]})`);
+    };
+
+    window.updateDetailWatchedDate = (id, val) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.watchedDate = val;
+      if (val) it.plannedDate = "";
+      save();
+      render();
+      openDetailModal(id);
+    };
+
+    window.updateDetailPlannedDate = (id, val) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.plannedDate = val;
+      if (val) it.watchedDate = "";
+      save();
+      render();
+      openDetailModal(id);
+    };
+
+    window.toggleWatchedFromDetail = (id) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      if (it.watchedDate) {
+        it.watchedDate = "";
+      } else {
+        it.watchedDate = todayISO();
+        it.plannedDate = "";
+      }
+      save();
+      render();
+      openDetailModal(id);
+    };
+
+    /* DAY MODAL */
+    window.openDayModal = (iso) => {
+      const list = items.filter(i => i.watchedDate === iso || i.plannedDate === iso);
+      document.getElementById("dayModalTitle").textContent = `${iso} Kayıtları`;
+      document.getElementById("dayModalContent").innerHTML = list.length ? list.map(i => `
+        <div class="day-list-item" onclick="closeDayModal(); openDetailModal('${escapeHtml(i.id)}')">
+          <img src="${escapeHtml(i.poster || fallbackPoster(i.title))}" alt="${escapeHtml(i.title)}" />
+          <div style="flex:1">
+            <strong>${escapeHtml(i.title)}</strong>
+            <div class="muted">${i.watchedDate === iso ? "✓ İzlendi" : "◷ Planlandı"}${i.score ? ` · ★ ${i.score}/10` : ""}</div>
+          </div>
+          <span class="muted">Aç →</span>
+        </div>
+      `).join("") : `<div class="muted" style="padding:18px 0;text-align:center">Bu tarihte kayıt bulunmuyor.</div>`;
+      document.getElementById("dayModal").classList.add("open");
+    };
+
+    window.closeDayModal = () => document.getElementById("dayModal").classList.remove("open");
+
+    /* EDIT MODAL */
+    window.openEditModal = (id = null) => {
+      editingId = id;
+      const it = items.find(x => x.id === id) || {
+        category: (activeTab === "calendar" || activeTab === "watchlist") ? "movies" : activeTab,
+        title: "", year: "", creator: "", tags: [], poster: "", link: "",
+        watchedDate: "", plannedDate: "", score: 0, notes: ""
+      };
+      document.getElementById("editModalTitle").textContent = id ? "Kaydı Düzenle" : "Yeni Kayıt Ekle";
+      document.getElementById("fTitle").value = it.title || "";
+      document.getElementById("fCategory").value = it.category || "movies";
+      document.getElementById("fYear").value = it.year || "";
+      document.getElementById("fCreator").value = it.creator || "";
+      document.getElementById("fTags").value = (it.tags || []).join(", ");
+      document.getElementById("fPoster").value = it.poster || "";
+      document.getElementById("fLink").value = it.link || "";
+      if (document.getElementById("fImportUrl")) document.getElementById("fImportUrl").value = it.link || "";
+      document.getElementById("fWatchedDate").value = it.watchedDate || "";
+      document.getElementById("fPlannedDate").value = it.plannedDate || "";
+      document.getElementById("fScore").value = it.score || 0;
+      document.getElementById("fScoreNum").textContent = it.score || 0;
+      document.getElementById("fScoreDesc").textContent = SCORE_SCALE[it.score] || "";
+      document.getElementById("fNotes").value = it.notes || "";
+      document.getElementById("fPosterFile").value = "";
+      document.getElementById("editModal").classList.add("open");
+    };
+
+    window.closeEditModal = () => document.getElementById("editModal").classList.remove("open");
+
+    document.getElementById("fWatchedDate").addEventListener("change", (e) => {
+      if (e.target.value) document.getElementById("fPlannedDate").value = "";
+    });
+    document.getElementById("fScore").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      document.getElementById("fScoreNum").textContent = val;
+      document.getElementById("fScoreDesc").textContent = SCORE_SCALE[val] || "";
+      if (val > 0 && !document.getElementById("fWatchedDate").value) {
+        document.getElementById("fWatchedDate").value = todayISO();
+        document.getElementById("fPlannedDate").value = "";
+      }
+    });
+
+    document.getElementById("fPosterFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("fPoster").value = reader.result;
+        showToast("Afiş yüklendi");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("pasteImportUrlBtn").addEventListener("click", async () => {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim();
+        if (txt) {
+          document.getElementById("fImportUrl").value = txt;
+          showToast("Link yapıştırıldı");
+        }
+      } catch {
+        document.getElementById("fImportUrl").focus();
+        showToast("Kutuya basılı tutup Yapıştır seçebilirsin");
+      }
+    });
+
+    document.getElementById("fetchFromUrlBtn").addEventListener("click", async () => {
+      const rawUrl = document.getElementById("fImportUrl").value.trim();
+      if (!rawUrl) return showToast("Önce bir link yapıştır");
+      const url = rawUrl.startsWith("http") ? rawUrl : "https://" + rawUrl;
+      document.getElementById("fLink").value = url;
+      showToast("Sayfa bilgileri çekiliyor...");
+
+      const fillIfEmpty = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val && !el.value.trim()) el.value = val;
+      };
+
+      const isImdb = /imdb\.com/i.test(url);
+      const isGoogleMovies = /(play\.google\.com\/store\/movies|tv\.google\.com|google\.com\/movies)/i.test(url);
+      const sourceLabel = isImdb ? "IMDb" : (isGoogleMovies ? "Google Movies" : "IMDb / Google Movies");
+
+      // 2) Generic page HTML fetch via public CORS proxy (extracts JSON-LD & OpenGraph meta tags)
+      let filledCount = 0;
+      try {
+        const proxyRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
+        if (proxyRes.ok) {
+          const html = await proxyRes.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const getMeta = (sel) => doc.querySelector(sel)?.getAttribute("content")?.trim() || "";
+
+          // Try JSON-LD structured data (IMDb, TMDB, etc.)
+          const ldScripts = [...doc.querySelectorAll('script[type="application/ld+json"]')];
+          for (const sc of ldScripts) {
+            try {
+              const parsed = JSON.parse(sc.textContent);
+              const node = Array.isArray(parsed) ? parsed.find(x => x.name) : parsed;
+              if (node) {
+                if (node.name) { fillIfEmpty("fTitle", node.name); filledCount++; }
+                if (node.datePublished) {
+                  const y = String(node.datePublished).match(/(19\d{2}|20\d{2})/);
+                  if (y) fillIfEmpty("fYear", y[1]);
+                }
+                if (node.director) {
+                  const dir = Array.isArray(node.director) ? node.director[0]?.name : node.director?.name;
+                  if (dir) fillIfEmpty("fCreator", dir);
+                }
+                if (node.image) {
+                  const img = Array.isArray(node.image) ? node.image[0] : (node.image.url || node.image);
+                  if (typeof img === "string") fillIfEmpty("fPoster", img);
+                }
+                if (node.genre) {
+                  const genres = Array.isArray(node.genre) ? node.genre.join(", ") : String(node.genre);
+                  fillIfEmpty("fTags", genres);
+                }
+                if (node.description) fillIfEmpty("fNotes", node.description);
+              }
+            } catch {}
+          }
+
+          // Fallback to OpenGraph / meta tags
+          const ogTitle = getMeta('meta[property="og:title"]') || doc.querySelector("title")?.textContent?.trim() || "";
+          if (ogTitle) {
+            const cleanTitle = ogTitle.replace(/\s*[-|–—]\s*(IMDb|Google Play|Google Movies|Letterboxd|TMDB).*$/i, "").replace(/\s*\(\d{4}\).*$/, "").trim();
+            if (cleanTitle) { fillIfEmpty("fTitle", cleanTitle); filledCount++; }
+            const y = ogTitle.match(/(19\d{2}|20\d{2})/);
+            if (y) fillIfEmpty("fYear", y[1]);
+          }
+          const ogImg = getMeta('meta[property="og:image"]');
+          if (ogImg) fillIfEmpty("fPoster", ogImg);
+          const ogDesc = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
+          if (ogDesc) fillIfEmpty("fNotes", ogDesc);
+        }
+      } catch {}
+
+      if (filledCount > 0) {
+        return showToast(`${sourceLabel} üzerinden bilgiler çekildi!`);
+      }
+
+      // 3) Fallback: infer movie title from URL slug and search iTunes API
+      try {
+        const u = new URL(url);
+        const parts = u.pathname.split("/").filter(Boolean);
+        const lastSlug = (parts[parts.length - 1] || "").replace(/[-_]+/g, " ").replace(/(title|film|movie|tt\d+)/gi, "").trim();
+        if (lastSlug && lastSlug.length > 2) {
+          fillIfEmpty("fTitle", lastSlug);
+          const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(lastSlug)}&media=movie&limit=1`);
+          const data = await res.json();
+          const m = data.results?.[0];
+          if (m) {
+            fillIfEmpty("fTitle", m.trackName || lastSlug);
+            if (m.releaseDate) fillIfEmpty("fYear", m.releaseDate.slice(0, 4));
+            if (m.artistName) fillIfEmpty("fCreator", m.artistName);
+            if (m.artworkUrl100) fillIfEmpty("fPoster", m.artworkUrl100.replace("100x100bb", "600x600bb"));
+            return showToast("Link üzerinden film bilgileri bulundu!");
+          }
+        }
+      } catch {}
+
+      showToast("Bu site doğrudan veri çekmeyi engelliyor; link Harici Link'e kaydedildi.");
+    });
+
+        document.getElementById("pastePosterUrlBtn").addEventListener("click", async () => {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim();
+        if (txt) { document.getElementById("fPoster").value = txt; showToast("Afiş linki yapıştırıldı"); }
+      } catch {
+        document.getElementById("fPoster").focus();
+        showToast("Kutuya basılı tutup Yapıştır seçebilirsin");
+      }
+    });
+    document.getElementById("pasteLinkBtn").addEventListener("click", async () => {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim();
+        if (txt) { document.getElementById("fLink").value = txt; showToast("Link yapıştırıldı"); }
+      } catch {
+        document.getElementById("fLink").focus();
+        showToast("Kutuya basılı tutup Yapıştır seçebilirsin");
+      }
+    });
+    document.getElementById("openLinkBtn").addEventListener("click", () => {
+      const url = document.getElementById("fLink").value.trim();
+      if (!url) return showToast("Önce bir link gir");
+      window.open(url.startsWith("http") ? url : "https://" + url, "_blank", "noopener");
+    });
+
+    // Paste image support inside edit modal
+    document.addEventListener("paste", (e) => {
+      if (!document.getElementById("editModal").classList.contains("open")) return;
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      if (!item) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("fPoster").value = reader.result;
+        showToast("Görsel panodan eklendi");
+      };
+      reader.readAsDataURL(item.getAsFile());
+    });
+
+    // Free poster search (iTunes / Google Movies & IMDb metadata)
+    document.getElementById("fetchPosterBtn").addEventListener("click", async () => {
+      const title = document.getElementById("fTitle").value.trim();
+      if (!title) return showToast("Önce bir başlık yaz");
+      showToast("Afiş aranıyor...");
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(title)}&media=movie&limit=1`);
+        const data = await res.json();
+        const art = data.results?.[0]?.artworkUrl100;
+        if (art) {
+          document.getElementById("fPoster").value = art.replace("100x100bb", "600x600bb");
+          if (!document.getElementById("fYear").value && data.results[0].releaseDate) {
+            document.getElementById("fYear").value = data.results[0].releaseDate.slice(0, 4);
+          }
+          if (!document.getElementById("fCreator").value && data.results[0].artistName) {
+            document.getElementById("fCreator").value = data.results[0].artistName;
+          }
+          return showToast("Afiş iTunes üzerinden bulundu!");
+        }
+      } catch {}
+      showToast("Otomatik afiş bulunamadı, URL veya Ctrl+V kullanabilirsin.");
+    });
+
+    document.getElementById("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const watchedDate = document.getElementById("fWatchedDate").value;
+      const plannedDate = watchedDate ? "" : document.getElementById("fPlannedDate").value;
+      const obj = {
+        id: editingId || ("id_" + Date.now()),
+        title: document.getElementById("fTitle").value.trim(),
+        category: document.getElementById("fCategory").value,
+        year: document.getElementById("fYear").value.trim(),
+        creator: document.getElementById("fCreator").value.trim(),
+        tags: document.getElementById("fTags").value.split(",").map(s => s.trim()).filter(Boolean),
+        poster: document.getElementById("fPoster").value.trim(),
+        link: document.getElementById("fLink").value.trim(),
+        watchedDate,
+        plannedDate,
+        score: Number(document.getElementById("fScore").value || 0),
+        notes: document.getElementById("fNotes").value.trim()
+      };
+      if (editingId) {
+        items = items.map(x => x.id === editingId ? obj : x);
+        showToast("Kayıt güncellendi");
+      } else {
+        items.unshift(obj);
+        showToast("Yeni kayıt eklendi");
+      }
+      save();
+      closeEditModal();
+      render();
+    });
+
+    // Buttons & Modal Close Wiring
+    document.querySelectorAll("nav button").forEach(b => {
+      b.onclick = () => { activeTab = b.dataset.tab; activeTag = ""; render(); };
+    });
+    document.getElementById("addBtn").onclick = () => openEditModal(null);
+    document.getElementById("detailBackBtn").onclick = closeDetailModal;
+    document.getElementById("detailXBtn").onclick = closeDetailModal;
+    document.getElementById("detailEditBtn").onclick = () => {
+      const id = currentDetailId;
+      closeDetailModal();
+      openEditModal(id);
+    };
+    document.getElementById("detailDeleteBtn").onclick = () => {
+      if (!currentDetailId) return;
+      items = items.filter(x => x.id !== currentDetailId);
+      save();
+      closeDetailModal();
+      render();
+      showToast("Kayıt silindi");
+    };
+    document.getElementById("editBackBtn").onclick = closeEditModal;
+    document.getElementById("editXBtn").onclick = closeEditModal;
+    document.getElementById("dayBackBtn").onclick = closeDayModal;
+    document.getElementById("dayXBtn").onclick = closeDayModal;
+
+    ["detailModal", "editModal", "dayModal"].forEach(mid => {
+      const el = document.getElementById(mid);
+      el.addEventListener("click", (e) => { if (e.target === el) el.classList.remove("open"); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeDetailModal(); closeEditModal(); closeDayModal(); closeImdbModal(); }
+    });
+
+
+    /* IMDB SEARCH & ADD MODAL */
+    const imdbModal = document.getElementById("imdbModal");
+    function openImdbModal() {
+      const activeTitle = document.getElementById("fTitle")?.value || "";
+      const activeYear = document.getElementById("fYear")?.value || "";
+      document.getElementById("imdbTitleInput").value = activeTitle;
+      document.getElementById("imdbYearInput").value = activeYear;
+      document.getElementById("imdbPickedTitle").value = activeTitle;
+      document.getElementById("imdbPickedYear").value = activeYear;
+      document.getElementById("imdbPickedCreator").value = "";
+      document.getElementById("imdbPickedPoster").value = "";
+      document.getElementById("imdbResultUrl").value = "";
+      document.getElementById("imdbPickedPlanDate").value = "";
+      imdbCandidates = [];
+      document.getElementById("imdbFrameStatus").textContent = "Arama sonuçları hazır";
+      document.getElementById("imdbResultsList").innerHTML = `<div class="muted" style="padding:24px 12px;text-align:center">Film adı ve yıl yazıp <strong>Ara</strong> butonuna bas.</div>`;
+      imdbModal.classList.add("open");
+      document.getElementById("imdbTitleInput").focus();
+    }
+    function closeImdbModal() {
+      imdbModal.classList.remove("open");
+    }
+    document.getElementById("imdbSearchBtn").onclick = openImdbModal;
+    document.getElementById("imdbXBtn").onclick = closeImdbModal;
+    document.getElementById("imdbBackBtn").onclick = closeImdbModal;
+    imdbModal.addEventListener("click", (e) => { if (e.target === imdbModal) closeImdbModal(); });
+
+    let imdbCandidates = [];
+
+    function selectImdbCandidate(idx) {
+      const c = imdbCandidates[idx];
+      if (!c) return;
+      document.querySelectorAll(".imdb-result-item").forEach((el, i) => {
+        el.classList.toggle("selected", i === idx);
+      });
+      document.getElementById("imdbPickedTitle").value = c.title || "";
+      document.getElementById("imdbPickedYear").value = c.year || "";
+      document.getElementById("imdbPickedCreator").value = c.creator || "";
+      document.getElementById("imdbPickedPoster").value = c.poster || "";
+      document.getElementById("imdbResultUrl").value = c.link || "";
+      if (c.link) document.getElementById("imdbExternalLink").href = c.link;
+      showToast(`${c.title} seçildi`);
+    }
+
+    function addImdbCandidateByIndex(idx) {
+      const c = imdbCandidates[idx];
+      if (!c) return;
+      selectImdbCandidate(idx);
+      document.getElementById("imdbAddToListBtn").click();
+    }
+
+    function renderImdbResults(list) {
+      imdbCandidates = list;
+      const box = document.getElementById("imdbResultsList");
+      if (!list.length) {
+        box.innerHTML = `<div class="muted" style="padding:24px 12px;text-align:center">Sonuç bulunamadı. Sağdaki alana manuel bilgi girip <strong>Listeye Ekle</strong> yapabilirsin.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((c, idx) => `
+        <div class="imdb-result-item ${idx === 0 ? 'selected' : ''}" onclick="selectImdbCandidate(${idx})">
+          <img src="${escapeHtml(c.poster || fallbackPoster(c.title))}" alt="${escapeHtml(c.title)}" loading="lazy" />
+          <div>
+            <div class="imdb-result-title">${escapeHtml(c.title)}</div>
+            <div class="imdb-result-meta">
+              ${escapeHtml(c.year || "Yıl yok")}${c.creator ? " · " + escapeHtml(c.creator) : ""} · ${escapeHtml(c.source || "IMDb")}
+            </div>
+          </div>
+          <div class="imdb-result-actions" onclick="event.stopPropagation()">
+            <button type="button" class="primary" style="padding:5px 9px;font-size:11.5px" onclick="addImdbCandidateByIndex(${idx})">Ekle</button>
+            ${c.link ? `<a href="${escapeHtml(c.link)}" target="_blank" rel="noopener" class="btn" style="padding:4px 8px;font-size:11px;text-align:center;text-decoration:none">IMDb ↗</a>` : ""}
+          </div>
+        </div>
+      `).join("");
+      selectImdbCandidate(0);
+    }
+
+    async function runImdbSearch() {
+      const t = document.getElementById("imdbTitleInput").value.trim();
+      const y = document.getElementById("imdbYearInput").value.trim();
+      if (!t) return showToast("Önce film adını yaz");
+      const query = `${t} ${y}`.trim();
+      const searchUrl = `https://www.imdb.com/find/?q=${encodeURIComponent(query)}&s=tt`;
+      document.getElementById("imdbExternalLink").href = searchUrl;
+      document.getElementById("imdbFrameStatus").textContent = `"${query}" aranıyor...`;
+      document.getElementById("imdbResultsList").innerHTML = `<div class="muted" style="padding:24px 12px;text-align:center">IMDb ve film kaynakları taranıyor...</div>`;
+
+      const results = [];
+      const firstChar = encodeURIComponent(t.toLowerCase().replace(/[^a-z0-9]/g, "")[0] || "a");
+      const suggestUrl = `https://v3.sg.media-imdb.com/suggestion/${firstChar}/${encodeURIComponent(t.toLowerCase())}.json`;
+
+      try {
+        const res = await fetch(suggestUrl);
+        if (res.ok) {
+          const data = await res.json();
+          const rows = (data.d || []).filter(x => !x.qid || ["movie", "tvMovie", "video", "tvSeries"].includes(x.qid));
+          for (const r of rows.slice(0, 8)) {
+            const yearStr = r.y ? String(r.y) : "";
+            if (y && yearStr && Math.abs(Number(yearStr) - Number(y)) > 2) continue;
+            results.push({
+              title: r.l || t,
+              year: yearStr,
+              creator: r.s || "",
+              poster: r.i?.imageUrl || fallbackPoster(r.l || t),
+              link: r.id ? `https://www.imdb.com/title/${r.id}/` : searchUrl,
+              source: "IMDb"
+            });
+          }
+        }
+      } catch {}
+
+      try {
+        const itRes = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=movie&limit=6`);
+        if (itRes.ok) {
+          const itData = await itRes.json();
+          for (const m of (itData.results || [])) {
+            const title = m.trackName || t;
+            const year = m.releaseDate ? m.releaseDate.slice(0, 4) : "";
+            const exists = results.some(x => x.title.toLowerCase() === title.toLowerCase() && (!year || !x.year || x.year === year));
+            if (!exists) {
+              results.push({
+                title,
+                year,
+                creator: m.artistName || "",
+                poster: m.artworkUrl100 ? m.artworkUrl100.replace("100x100bb", "600x600bb") : fallbackPoster(title),
+                link: m.trackViewUrl || searchUrl,
+                source: "Katalog"
+              });
+            }
+          }
+        }
+      } catch {}
+
+      if (!results.length) {
+        results.push({
+          title: t,
+          year: y,
+          creator: "",
+          poster: fallbackPoster(t),
+          link: searchUrl,
+          source: "Manuel"
+        });
+      }
+
+      document.getElementById("imdbFrameStatus").textContent = `${results.length} sonuç bulundu`;
+      renderImdbResults(results);
+    }
+    document.getElementById("imdbRunSearchBtn").onclick = runImdbSearch;
+    document.getElementById("imdbTitleInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); runImdbSearch(); }
+    });
+    document.getElementById("imdbYearInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); runImdbSearch(); }
+    });
+
+    document.getElementById("imdbAutoFillBtn").onclick = async () => {
+      const rawUrl = document.getElementById("imdbResultUrl").value.trim();
+      const titleVal = document.getElementById("imdbPickedTitle").value.trim() || document.getElementById("imdbTitleInput").value.trim();
+      const yearVal = document.getElementById("imdbPickedYear").value.trim() || document.getElementById("imdbYearInput").value.trim();
+      showToast("IMDb bilgileri çekiliyor...");
+
+      if (rawUrl) {
+        const url = rawUrl.startsWith("http") ? rawUrl : "https://" + rawUrl;
+        document.getElementById("imdbExternalLink").href = url;
+        try {
+          const proxyRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
+          if (proxyRes.ok) {
+            const html = await proxyRes.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const getMeta = (sel) => doc.querySelector(sel)?.getAttribute("content")?.trim() || "";
+            const ogTitle = getMeta('meta[property="og:title"]') || doc.querySelector("title")?.textContent?.trim() || "";
+            if (ogTitle) {
+              const clean = ogTitle.replace(/\s*[-|–—]\s*IMDb.*$/i, "").replace(/\s*\(\d{4}\).*$/, "").trim();
+              if (clean && !document.getElementById("imdbPickedTitle").value) document.getElementById("imdbPickedTitle").value = clean;
+              const ym = ogTitle.match(/\b(19\d{2}|20\d{2})\b/);
+              if (ym && !document.getElementById("imdbPickedYear").value) document.getElementById("imdbPickedYear").value = ym[1];
+            }
+            const ogImg = getMeta('meta[property="og:image"]');
+            if (ogImg && !document.getElementById("imdbPickedPoster").value) document.getElementById("imdbPickedPoster").value = ogImg;
+          }
+        } catch {}
+      }
+
+      if (titleVal) {
+        try {
+          const q = `${titleVal} ${yearVal}`.trim();
+          const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=movie&limit=1`);
+          const data = await res.json();
+          const m = data.results?.[0];
+          if (m) {
+            if (!document.getElementById("imdbPickedTitle").value) document.getElementById("imdbPickedTitle").value = m.trackName || titleVal;
+            if (!document.getElementById("imdbPickedYear").value && m.releaseDate) document.getElementById("imdbPickedYear").value = m.releaseDate.slice(0, 4);
+            if (!document.getElementById("imdbPickedCreator").value && m.artistName) document.getElementById("imdbPickedCreator").value = m.artistName;
+            if (!document.getElementById("imdbPickedPoster").value && m.artworkUrl100) document.getElementById("imdbPickedPoster").value = m.artworkUrl100.replace("100x100bb", "600x600bb");
+          }
+        } catch {}
+      }
+      showToast("Bilgiler güncellendi");
+    };
+
+    document.getElementById("imdbAddToListBtn").onclick = () => {
+      const title = (document.getElementById("imdbPickedTitle").value || document.getElementById("imdbTitleInput").value).trim();
+      if (!title) return showToast("Önce film adını gir");
+      const year = (document.getElementById("imdbPickedYear").value || document.getElementById("imdbYearInput").value).trim();
+      const creator = document.getElementById("imdbPickedCreator").value.trim();
+      const poster = document.getElementById("imdbPickedPoster").value.trim() || fallbackPoster(title);
+      const link = document.getElementById("imdbResultUrl").value.trim() || `https://www.imdb.com/find/?q=${encodeURIComponent(`${title} ${year}`.trim())}&s=tt`;
+      const plannedDate = document.getElementById("imdbPickedPlanDate").value || "";
+
+      items.unshift({
+        id: "id_" + Date.now(),
+        category: "movies",
+        title,
+        year,
+        creator,
+        tags: ["IMDb"],
+        poster,
+        link,
+        watchedDate: "",
+        plannedDate,
+        score: 0,
+        notes: "IMDb aramasından eklendi."
+      });
+      save();
+      closeImdbModal();
+      activeTab = "movies";
+      render();
+      showToast(`${title} listeye eklendi`);
+    };
+
+    // Export / Import JSON
+    document.getElementById("exportBtn").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(items, null, 2)], { type: "application/json" }));
+      a.download = "kisisel-liste-yedek.json";
+      a.click();
+      showToast("Yedek dosyası indirildi");
+    };
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            items = parsed;
+            save();
+            render();
+            showToast("Yedek başarıyla yüklendi");
+          }
+        } catch {
+          showToast("Geçersiz JSON dosyası");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    render();
+  </script>
+</body>
+</html>
